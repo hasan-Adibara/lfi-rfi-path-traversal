@@ -1,0 +1,28 @@
+# Lab for lfi-rfi-path-traversal: one deliberately vulnerable download
+# endpoint (a hand-written resolver, the sink that ships most traversal
+# findings) plus a client-side PDF to prove the envelope behavior.
+#
+# One-shot (from this directory):
+#   docker compose up -d          # flask "export service" on 8080
+#   # walk the encoding ladder against the lab sink (lab host only):
+#   curl -s 'http://localhost:8080/export?doc=../../etc/passwd'        # stripped
+#   curl -s 'http://localhost:8080/export?doc=/etc/passwd'             # lands
+#   curl -s 'http://localhost:8080/export?doc=/proc/self/environ'      # gravity
+#   # or run the offline replica of the same resolver:
+#   python3 ../v5-poc/lfi-rfi-path-traversal-poc.py --selftest
+#   docker compose down -v
+#
+# services:
+#   export:
+#     build: .                        # flask app with the vulnerable resolver
+#     ports: ["8080:8080"]
+#     environment: [PYTHONDONTWRITEBYTECODE=1]
+#
+# The lab resolver reproduces the failure mode the playbook teaches:
+# it strips exactly one ../ pass, prepends its own base directory, and
+# passes absolute paths through -- so the ladder identifies the winning
+# mechanism in four requests. Lab exercises: (1) confirm which ladder
+# variant lands and note the mechanism per request; (2) read the fixture
+# "secret" volume by absolute path; (3) fix the resolver to allowlist
+# identifiers (?doc=142) and re-run the ladder -- every variant must
+# return 400.
