@@ -127,3 +127,14 @@ Four ladder requests name the winning mechanism; the gravity map then decides wh
 ---
 
 **Hasan Adibara** -- Pentest Team Lead (MTN Irancell), Red Team Operations, Web & Network Penetration Testing. PTES / OWASP / MITRE ATT&CK.
+
+## The senior layer
+
+### Where it breaks at scale
+Path traversal on a well-configured nginx stops being a file-read exercise and becomes an application-logic exercise: the question is which *serveable* endpoint accepts a path. Static file handlers are hardened; download features, report generators, and zip-slip-on-import are not. The senior failure is testing `/download?file=` and leaving.
+
+### The advanced variant
+Own the three escalation classes: traversal-to-RCE through log poisoning or PHP filter chains when an include sink exists, traversal-to-SSRF on cloud estates (the path handler that also accepts `file:///var/run/secrets/...`), and archive extraction attacks — zip slip on the upload side of the same feature. On Windows targets, work the short-name (8.3) and ADS variants; on .NET, test the dual-parser normalization gap between IIS and the framework.
+
+### The hand-off
+Archive tricks belong to `file-upload-attack-surface`; cloud-credential reads via traversal chain into `aws-security-review-notes` and `azure-security-review-notes`.
